@@ -1,7 +1,7 @@
 // Smart Campus — presentation only: pure functions that turn data into HTML strings.
 // No rules and no event handling live here, so every view is built in exactly one place.
 import { formatMinutes, formatRange } from '../domain/time.js';
-import { MAX_DURATION, REASONS } from '../domain/availability.js';
+import { MAX_DURATION, reasonCodeOf } from '../domain/availability.js';
 
 export const MESSAGES = {
   badAttendees: 'Enter the number of attendees (1 or more).',
@@ -62,7 +62,7 @@ export function resultView(room, request, decision) {
   if (decision.available) {
     return { className: 'ok', html: `Available<small>${room.name}: ${formatRange(request)} is free.</small>` };
   }
-  const reason = decision.reason === REASONS.duration ? durationFeedback(request) : decision.reason;
+  const reason = reasonCodeOf(decision) === 'duration' ? durationFeedback(request) : decision.reason;
   return { className: 'no', html: `Unavailable<small>${room.name}: ${reason}</small>` };
 }
 
