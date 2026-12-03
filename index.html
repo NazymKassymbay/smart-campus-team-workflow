@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Campus — Room Availability</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6fb; color: #1d2433; }
+    main { max-width: 640px; margin: 32px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 16px; }
+    h1 { font-size: 1.4rem; margin: 0 0 4px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    p.sub { margin: 0 0 16px; color: #5b6475; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
+    input[type=time], input[type=number] { padding: 10px; font-size: 1rem; border: 1px solid #c9cfdb; border-radius: 8px; }
+    fieldset { border: 0; padding: 0; margin: 12px 0 0; }
+    legend { font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+    .check { flex: 0 1 auto; flex-direction: row; align-items: center; font-weight: 500; }
+    #equipment { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    #rooms { display: grid; gap: 8px; }
+    .room { flex-direction: row; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #dfe3ec; border-radius: 8px; font-weight: 400; cursor: pointer; }
+    .room:has(input:checked) { border-color: #2f5bea; background: #f0f4ff; }
+    .room small { display: block; color: #5b6475; margin-top: 2px; }
+    .tag { font-style: normal; font-size: .75rem; background: #fde8e8; color: #9b1c1c; padding: 1px 6px; border-radius: 999px; }
+    .empty { margin: 0; padding: 12px; border: 1px dashed #c9cfdb; border-radius: 8px; color: #5b6475; }
+    button { margin-top: 16px; width: 100%; padding: 12px; font-size: 1rem; border: 0; border-radius: 8px; background: #2f5bea; color: #fff; cursor: pointer; }
+    #result { margin-top: 16px; padding: 12px; border-radius: 8px; font-weight: 700; display: none; }
+    #result.ok { display: block; background: #e3f7e8; color: #146c2e; }
+    #result.no { display: block; background: #fde8e8; color: #9b1c1c; }
+    #result small { display: block; font-weight: 400; margin-top: 4px; }
+    ul { padding-left: 18px; margin: 0; }
+    .status-label { margin: 16px 0 0; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5b6475; }
+    #explainBtn { background: #fff; color: #2f5bea; border: 1px solid #2f5bea; margin-top: 12px; }
+    #explainBtn[hidden], #explanation[hidden] { display: none; }
+    #explainBtn:disabled { opacity: .6; cursor: wait; }
+    #explanation { margin-top: 12px; padding: 12px; border: 1px dashed #8a6d00; border-radius: 8px; background: #fffbea; color: #3d3200; }
+    #explanation .badge { display: inline-block; font-size: .72rem; font-weight: 700; background: #f5d84b; color: #3d3200; padding: 1px 8px; border-radius: 999px; }
+    #explanation p { margin: 6px 0 0; font-style: italic; }
+    #explanation small { display: block; margin-top: 6px; color: #6b5a12; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <h1>Smart Campus — room availability</h1>
+      <p class="sub" id="intro"><!-- filled from NOW and MAX_DURATION by src/ui/render.js --></p>
+      <h2>1. Requirements</h2>
+      <label>Attendees <input type="number" id="attendees" min="1" step="1" value="1" inputmode="numeric" /></label>
+      <fieldset>
+        <legend>Required equipment (all selected items)</legend>
+        <div id="equipment"></div>
+      </fieldset>
+    </section>
+    <section class="card">
+      <h2>2. Matching rooms</h2>
+      <div id="rooms" role="radiogroup" aria-label="Matching rooms"></div>
+    </section>
+    <section class="card">
+      <h2>3. Check a time</h2>
+      <form id="form" novalidate>
+        <div class="row">
+          <label>Start <input type="time" id="start" value="11:00" required /></label>
+          <label>End <input type="time" id="end" value="12:00" required /></label>
+        </div>
+        <button type="submit">Check availability</button>
+      </form>
+      <p class="status-label" id="resultLabel">Confirmed status — decided by the booking rules</p>
+      <div id="result" role="status" aria-live="polite"></div>
+      <button type="button" id="explainBtn" hidden>Explain availability (optional)</button>
+      <div id="explanation" aria-live="polite" hidden>
+        <span class="badge" id="explanationBadge">AI-generated explanation</span>
+        <p id="explanationText"></p>
+        <small>This text is generated and may be imperfect. It does not change the confirmed status above.</small>
+      </div>
+    </section>
+    <section class="card">
+      <strong>Existing bookings for the selected room (fictional)</strong>
+      <ul id="bookings"></ul>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

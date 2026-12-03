@@ -1,0 +1,19 @@
+# dependencies and build output (generated, can be recreated with npm install / npm run build)
+node_modules/
+dist/
+coverage/
+
+# secrets — real keys live only in a local .env file, never in Git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# editor / OS / tool files
+.DS_Store
+.vscode/
+.idea/
+.claude/
+*.log
+*.zip
