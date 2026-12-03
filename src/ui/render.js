@@ -1,7 +1,7 @@
 // Smart Campus — presentation only: pure functions that turn data into HTML strings.
 // No rules and no event handling live here, so every view is built in exactly one place.
 import { formatMinutes, formatRange } from '../domain/time.js';
-import { MAX_DURATION } from '../domain/availability.js';
+import { MAX_DURATION, REASONS } from '../domain/availability.js';
 
 export const MESSAGES = {
   badAttendees: 'Enter the number of attendees (1 or more).',
@@ -41,12 +41,29 @@ export function renderBookingList(room) {
   return room.bookings.map((b) => `<li>${formatRange(b)}</li>`).join('');
 }
 
+/**
+ * Issue #1: clearer feedback for a request longer than MAX_DURATION.
+ * Presentation only — the decision and its reason code still come unchanged from checkBooking.
+ * Example (10:00–12:01): "Too long: 10:00–12:01 is 121 minutes. The maximum is 120 minutes —
+ * shorten it by 1 minute (for example 10:00–12:00)."
+ */
+export function durationFeedback({ start, end }) {
+  const length = end - start;
+  const over = length - MAX_DURATION;
+  const suggestion = formatRange({ start, end: start + MAX_DURATION });
+  return `Too long: ${formatRange({ start, end })} is ${length} minutes. `
+    + `The maximum is ${MAX_DURATION} minutes — shorten it by ${over} minute${over === 1 ? '' : 's'} `
+    + `(for example ${suggestion}).`;
+}
+
 /** One view model for every result: { className: 'ok' | 'no' | '', html }. */
 export function resultView(room, request, decision) {
   if (!room) return { className: 'no', html: `Unavailable<small>${MESSAGES.chooseRoom}</small>` };
-  return decision.available
-    ? { className: 'ok', html: `Available<small>${room.name}: ${formatRange(request)} is free.</small>` }
-    : { className: 'no', html: `Unavailable<small>${room.name}: ${decision.reason}</small>` };
+  if (decision.available) {
+    return { className: 'ok', html: `Available<small>${room.name}: ${formatRange(request)} is free.</small>` };
+  }
+  const reason = decision.reason === REASONS.duration ? durationFeedback(request) : decision.reason;
+  return { className: 'no', html: `Unavailable<small>${room.name}: ${reason}</small>` };
 }
 
 export const EMPTY_RESULT = Object.freeze({ className: '', html: '' });
